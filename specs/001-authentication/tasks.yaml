@@ -1,0 +1,390 @@
+feature:
+  id: T001
+  title: User Login
+  type: feature
+  status: in_progress
+  description: Cho phép người dùng đăng nhập và chuyển đến Dashboard với authentication state hợp lệ.
+  related_screens:
+    - name: Login
+      route: /login
+    - name: Dashboard
+      route: /dashboard
+  references:
+    - spec.md
+    - design.md
+  acceptance_criteria:
+    - User hợp lệ đăng nhập thành công
+    - Validation và lỗi nghiệp vụ hiển thị đúng trên Login screen
+    - Dashboard hiển thị đúng displayName và avatar
+    - Không gửi hai request login đồng thời
+
+tasks:
+  - id: T001.1
+    parent_id: T001
+    title: "[BE] Create Login API"
+    type: backend
+    status: ready
+    description: Xây dựng API login phục vụ Login screen và cung cấp dữ liệu user cho Dashboard header.
+    used_by_screens:
+      - Login
+      - Dashboard header
+    api_contract:
+      method: POST
+      path: /api/v1/auth/login
+      request:
+        email:
+          type: string
+          required: true
+        password:
+          type: string
+          required: true
+      response:
+        accessToken:
+          type: string
+        refreshToken:
+          type: string
+        expiresIn:
+          type: integer
+        user:
+          id: long
+          displayName: string
+          avatarUrl: nullable_string
+          roles: string_array
+    validations:
+      email:
+        - required
+        - valid_email
+        - max_length_255
+        - trim
+        - lowercase_before_query
+      password:
+        - required
+        - min_length_8
+        - max_length_72
+        - do_not_trim
+    processing_logic:
+      - Validate request
+      - Normalize email
+      - Find user
+      - Verify password
+      - Check account status
+      - Generate access token
+      - Generate refresh token
+      - Persist refresh-token hash
+      - Update last_login_at
+      - Return authentication response
+    response_mapping:
+      accessToken: auth.accessToken
+      refreshToken: secureTokenStorage.refreshToken
+      user.id: auth.currentUser.id
+      user.displayName: DashboardHeader.userName
+      user.avatarUrl: DashboardHeader.avatar
+      user.roles: navigationAndRoutePermissions
+    error_mapping:
+      VALIDATION_ERROR: Login form field errors
+      INVALID_CREDENTIALS: Login form alert
+      ACCOUNT_INACTIVE: Disabled-account alert
+      RATE_LIMIT_EXCEEDED: Temporary submit lock
+      INTERNAL_ERROR: Generic error alert
+    security_requirements:
+      - Do not log password or tokens
+      - Do not reveal whether email exists
+      - Store refresh token as hash
+      - Apply rate limiting
+    transaction_requirements:
+      - Persist refresh-token hash and update last_login_at in one transaction
+      - Roll back all operations if token persistence fails
+    depends_on: []
+    references:
+      - spec.md#6-input-validation
+      - spec.md#7-business-rules
+      - spec.md#9-error-handling
+      - design.md#8-api-data-rendering
+    acceptance_criteria:
+      - HTTP 200 with tokens and user data for valid credentials
+      - HTTP 401 with INVALID_CREDENTIALS for unknown email or wrong password
+      - HTTP 403 for inactive account
+      - Response fields match frontend mapping
+      - Transaction rolls back on persistence failure
+    definition_of_done:
+      - Unit tests pass
+      - Integration tests pass
+      - OpenAPI updated
+      - Security review completed
+    execution:
+      assigned_agent: null
+      started_at: null
+      completed_at: null
+      changed_files: []
+      commands_executed: []
+      test_results: []
+      notes: []
+      blockers: []
+
+  - id: T001.2
+    parent_id: T001
+    title: "[FE] Create Login UI"
+    type: frontend
+    status: ready
+    description: Tạo Login screen đầy đủ UI, validation, animation, responsive và accessibility bằng mock service để làm song song với backend.
+    screen:
+      name: Login
+      route: /login
+    design_reference:
+      document: design.md
+      section: all
+      figma_frame: Login / Mobile and Login / Desktop
+    related_api: null
+    ui_states:
+      - initial
+      - validation_error
+      - loading
+      - invalid_credentials
+      - inactive_account
+      - rate_limited
+      - network_error
+      - success
+    validations:
+      email:
+        - required
+        - valid_email
+        - max_length_255
+      password:
+        - required
+        - min_length_8
+        - max_length_72
+        - do_not_trim
+    animations:
+      - Form entrance fade and slight translate
+      - Alert fade in
+      - Button loading spinner
+      - Respect reduced motion
+    mock_data:
+      success:
+        accessToken: mock-access-token
+        refreshToken: mock-refresh-token
+        expiresIn: 900
+        user:
+          id: 1001
+          displayName: Nguyen Van A
+          avatarUrl: /mock/avatar.png
+          roles:
+            - USER
+      errors:
+        - INVALID_CREDENTIALS
+        - ACCOUNT_INACTIVE
+        - RATE_LIMIT_EXCEEDED
+        - INTERNAL_ERROR
+    responsive_requirements:
+      - Mobile first at 375px
+      - Tablet form max width 420px
+      - Desktop two-column layout
+      - No horizontal scroll
+    accessibility_requirements:
+      - Semantic labels
+      - aria-describedby for errors
+      - Keyboard navigation
+      - Visible focus
+      - Reduced motion
+      - WCAG AA contrast
+    depends_on: []
+    references:
+      - spec.md#6-input-validation
+      - design.md
+    acceptance_criteria:
+      - UI matches design.md
+      - Field validation messages appear in the correct location
+      - Loading disables duplicate submit
+      - All error and success states can be previewed with mocks
+      - Mobile and desktop layouts work
+    definition_of_done:
+      - Component tests pass
+      - Accessibility checks pass
+      - Visual review completed
+      - No console errors
+    execution:
+      assigned_agent: null
+      started_at: null
+      completed_at: null
+      changed_files: []
+      commands_executed: []
+      test_results: []
+      notes: []
+      blockers: []
+
+  - id: T001.3
+    parent_id: T001
+    title: "[FE] Integrate Login API"
+    type: frontend
+    status: blocked
+    description: Thay mock service bằng Login API thật, map request, response, error và redirect đến Dashboard.
+    screen:
+      name: Login
+      route: /login
+    design_reference:
+      document: design.md
+      section: API data rendering and UI states
+      figma_frame: Login / Mobile and Login / Desktop
+    related_api:
+      task_id: T001.1
+      method: POST
+      path: /api/v1/auth/login
+    ui_states:
+      - loading
+      - invalid_credentials
+      - inactive_account
+      - rate_limited
+      - network_error
+      - success
+    data_mapping:
+      form.email: request.email
+      form.password: request.password
+      response.accessToken: auth.accessToken
+      response.refreshToken: secureTokenStorage.refreshToken
+      response.user: auth.currentUser
+      response.user.displayName: DashboardHeader.userName
+      response.user.avatarUrl: DashboardHeader.avatar
+      response.user.roles: navigationAndRoutePermissions
+    error_mapping:
+      VALIDATION_ERROR: fieldErrors
+      INVALID_CREDENTIALS: formAlert
+      ACCOUNT_INACTIVE: disabledAccountAlert
+      RATE_LIMIT_EXCEEDED: rateLimitAlertAndTemporarySubmitLock
+      INTERNAL_ERROR: genericErrorAlert
+      NETWORK_ERROR: networkErrorAlert
+    depends_on:
+      - T001.1
+      - T001.2
+    references:
+      - spec.md#9-error-handling
+      - design.md#6-ui-states
+      - design.md#8-api-data-rendering
+    acceptance_criteria:
+      - Request payload matches API contract
+      - Response fields fill the correct frontend state and Dashboard components
+      - Every documented backend error maps to the correct UI state
+      - Successful login redirects to /dashboard
+      - Duplicate requests are prevented
+    definition_of_done:
+      - Integration tests pass
+      - Mock login service removed from production path
+      - No console errors
+      - Network traces show only expected requests
+    execution:
+      assigned_agent: null
+      started_at: null
+      completed_at: null
+      changed_files: []
+      commands_executed: []
+      test_results: []
+      notes: []
+      blockers: []
+
+  - id: T001.4
+    parent_id: T001
+    title: "[QA] Verify Login Feature"
+    type: qa
+    status: blocked
+    description: Kiểm tra API, UI, validation, responsive, accessibility, security và lỗi nghiệp vụ của Login feature.
+    related_tasks:
+      - T001.1
+      - T001.2
+      - T001.3
+    test_data:
+      - Active user with correct password
+      - Active user with wrong password
+      - Inactive user
+      - Unknown email
+      - Rate-limited client
+    test_scenarios:
+      - TC-LOGIN-001 Valid login
+      - TC-LOGIN-002 Empty email and password
+      - TC-LOGIN-003 Invalid email format
+      - TC-LOGIN-004 Wrong password
+      - TC-LOGIN-005 Unknown email
+      - TC-LOGIN-006 Inactive account
+      - TC-LOGIN-007 Duplicate submit
+      - TC-LOGIN-008 Network failure
+      - TC-LOGIN-009 Mobile layout
+      - TC-LOGIN-010 Keyboard navigation
+      - TC-LOGIN-011 Transaction rollback
+      - TC-LOGIN-012 Sensitive data not present in logs
+    expected_results:
+      - Valid login redirects to Dashboard
+      - Invalid fields show field errors without API call when caught by frontend
+      - Wrong password and unknown email return the same public error
+      - Inactive account receives no token
+      - Duplicate submit sends one request
+      - Dashboard shows response displayName and avatar fallback behavior
+      - No Critical or High accessibility or security defects
+    depends_on:
+      - T001.3
+    references:
+      - spec.md
+      - design.md
+    acceptance_criteria:
+      - All critical scenarios pass
+      - Backend and frontend mappings match the task contract
+      - No unresolved Critical or High defects
+    definition_of_done:
+      - Test report created
+      - Regression tests pass
+      - QA approval recorded
+    execution:
+      assigned_agent: null
+      started_at: null
+      completed_at: null
+      changed_files: []
+      commands_executed: []
+      test_results: []
+      notes: []
+      blockers: []
+
+  - id: T001.5
+    parent_id: T001
+    title: "[INT] Verify End-to-End Login Flow"
+    type: integration
+    status: blocked
+    description: Xác minh toàn bộ luồng từ Login UI đến API, database, authentication state và Dashboard rendering.
+    related_tasks:
+      - T001.1
+      - T001.2
+      - T001.3
+      - T001.4
+    verification_flow:
+      - Open /login
+      - Enter valid credentials
+      - Submit once
+      - Verify POST /api/v1/auth/login request
+      - Verify refresh-token hash and last_login_at persistence
+      - Verify authentication state
+      - Verify redirect to /dashboard
+      - Verify Dashboard header displayName and avatar
+      - Reload and verify session behavior
+    data_mapping_checks:
+      - response.user.displayName equals DashboardHeader.userName
+      - response.user.avatarUrl equals DashboardHeader.avatar source or fallback is used
+      - response.user.roles control the expected navigation entries
+      - tokens are never rendered or logged
+    depends_on:
+      - T001.4
+    references:
+      - spec.md
+      - design.md#8-api-data-rendering
+    acceptance_criteria:
+      - Complete real-service flow passes
+      - Database changes and UI rendering are correct
+      - No unexpected request, console error, or sensitive log
+    definition_of_done:
+      - End-to-end tests pass
+      - Evidence recorded
+      - Feature is ready for release review
+    execution:
+      assigned_agent: null
+      started_at: null
+      completed_at: null
+      changed_files: []
+      commands_executed: []
+      test_results: []
+      notes: []
+      blockers: []

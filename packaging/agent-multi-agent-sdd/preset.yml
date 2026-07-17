@@ -1,0 +1,37 @@
+schema_version: "1.0"
+
+preset:
+  id: "agent-multi-agent-sdd"
+  name: "Agent Multi-Agent SDD"
+  version: "1.0.0"
+  description: "Spec Kit templates for BE/FE/QA/INT tasks.yaml workflow with design.md gate and bridge-friendly tasks."
+  author: "ai-agent-project-starter"
+  repository: "local://ai-agent-project-starter/packaging/agent-multi-agent-sdd"
+  license: "MIT"
+
+requires:
+  speckit_version: ">=0.12.0"
+
+provides:
+  templates:
+    - type: "template"
+      name: "spec-template"
+      file: "templates/spec-template.md"
+      description: "Spec with UI design gate and AGENTS.md constraints"
+      replaces: "spec-template"
+    - type: "template"
+      name: "plan-template"
+      file: "templates/plan-template.md"
+      description: "Plan that points to tasks.yaml as executable SSOT"
+      replaces: "plan-template"
+    - type: "template"
+      name: "tasks-template"
+      file: "templates/tasks-template.md"
+      description: "Role-tagged yaml-task draft for bridge_tasks_to_yaml.py"
+      replaces: "tasks-template"
+
+tags:
+  - multi-agent
+  - tasks-yaml
+  - cursor
+  - tdd

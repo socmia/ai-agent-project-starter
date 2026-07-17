@@ -1,0 +1,45 @@
+name: Validate Feature Specifications
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - develop
+
+jobs:
+  validate-tasks:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Smoke-test Spec Kit → YAML bridge
+        run: |
+          python scripts/bridge_tasks_to_yaml.py scripts/fixtures/sample-tasks.md \
+            --output scripts/fixtures/sample-tasks.yaml --force
+
+      - name: Validate all task files
+        shell: bash
+        run: |
+          set -euo pipefail
+          found=0
+          while IFS= read -r -d '' file; do
+            found=1
+            echo "Validating $file"
+            python scripts/validate_tasks.py "$file"
+          done < <(find specs -name tasks.yaml -print0)
+
+          if [ "$found" -eq 0 ]; then
+            echo "No tasks.yaml files found"
+            exit 1
+          fi

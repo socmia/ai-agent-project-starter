@@ -1,0 +1,211 @@
+feature:
+  id: T000
+  title: Feature name
+  type: feature
+  status: todo
+  description: Describe the complete business feature.
+  related_screens: []
+  references:
+    - spec.md
+  acceptance_criteria:
+    - Replace with feature acceptance criteria
+
+tasks:
+  - id: T000.1
+    parent_id: T000
+    title: "[BE] Create API"
+    type: backend
+    status: ready
+    description: Describe the backend responsibility.
+    used_by_screens: []
+    api_contract:
+      method: POST
+      path: /api/v1/example
+      request: {}
+      response: {}
+    validations: {}
+    processing_logic: []
+    response_mapping: {}
+    error_mapping: {}
+    security_requirements: []
+    transaction_requirements: []
+    depends_on: []
+    references:
+      - spec.md
+    acceptance_criteria:
+      - Replace with backend acceptance criteria
+    definition_of_done:
+      - Unit tests pass
+      - Integration tests pass
+      - API documentation updated
+    execution:
+      assigned_agent: null
+      started_at: null
+      completed_at: null
+      changed_files: []
+      commands_executed: []
+      test_results: []
+      notes: []
+      blockers: []
+
+  - id: T000.2
+    parent_id: T000
+    title: "[FE] Create UI"
+    type: frontend
+    status: ready
+    description: Build the screen with mock data independently from the API implementation.
+    screen:
+      name: Example
+      route: /example
+    design_reference:
+      document: design.md
+      section: screens
+      figma_frame: null
+    related_api: null
+    ui_states:
+      - initial
+      - loading
+      - validation_error
+      - api_error
+      - success
+    validations: {}
+    animations: []
+    mock_data: {}
+    responsive_requirements: []
+    accessibility_requirements: []
+    depends_on: []
+    references:
+      - spec.md
+      - design.md
+    acceptance_criteria:
+      - Replace with frontend UI acceptance criteria
+    definition_of_done:
+      - Component tests pass
+      - Accessibility checks pass
+      - Visual review completed
+    execution:
+      assigned_agent: null
+      started_at: null
+      completed_at: null
+      changed_files: []
+      commands_executed: []
+      test_results: []
+      notes: []
+      blockers: []
+
+  - id: T000.3
+    parent_id: T000
+    title: "[FE] Integrate API"
+    type: frontend
+    status: blocked
+    description: Replace mock service with the real API and map all response and error states.
+    screen:
+      name: Example
+      route: /example
+    design_reference:
+      document: design.md
+      section: screens
+      figma_frame: null
+    related_api:
+      task_id: T000.1
+      method: POST
+      path: /api/v1/example
+    ui_states:
+      - loading
+      - api_error
+      - success
+    data_mapping: {}
+    error_mapping: {}
+    depends_on:
+      - T000.1
+      - T000.2
+    references:
+      - spec.md
+      - design.md
+    acceptance_criteria:
+      - Replace mock service with real API
+      - Map response fields to the correct UI components
+      - Map all defined error codes
+    definition_of_done:
+      - Integration tests pass
+      - Mock service removed
+      - No console errors
+    execution:
+      assigned_agent: null
+      started_at: null
+      completed_at: null
+      changed_files: []
+      commands_executed: []
+      test_results: []
+      notes: []
+      blockers: []
+
+  - id: T000.4
+    parent_id: T000
+    title: "[QA] Verify Feature"
+    type: qa
+    status: blocked
+    description: Verify backend, frontend, validation, UI, security, and regression behavior.
+    related_tasks:
+      - T000.1
+      - T000.2
+      - T000.3
+    test_data: []
+    test_scenarios: []
+    expected_results: []
+    depends_on:
+      - T000.3
+    references:
+      - spec.md
+      - design.md
+    acceptance_criteria:
+      - All critical scenarios pass
+      - No unresolved Critical or High defects
+    definition_of_done:
+      - Test report created
+      - Regression tests pass
+      - QA approval recorded
+    execution:
+      assigned_agent: null
+      started_at: null
+      completed_at: null
+      changed_files: []
+      commands_executed: []
+      test_results: []
+      notes: []
+      blockers: []
+
+  - id: T000.5
+    parent_id: T000
+    title: "[INT] Verify End-to-End Flow"
+    type: integration
+    status: blocked
+    description: Verify the complete flow from UI to database and back to UI.
+    related_tasks:
+      - T000.1
+      - T000.2
+      - T000.3
+      - T000.4
+    verification_flow: []
+    data_mapping_checks: []
+    depends_on:
+      - T000.4
+    references:
+      - spec.md
+      - design.md
+    acceptance_criteria:
+      - Complete flow works with real services
+      - UI displays the correct backend data
+      - No unexpected request, log, or console error
+    definition_of_done:
+      - End-to-end tests pass
+      - Evidence recorded
+    execution:
+      assigned_agent: null
+      started_at: null
+      completed_at: null
+      changed_files: []
+      commands_executed: []
+      test_results: []
+      notes: []
+      blockers: []

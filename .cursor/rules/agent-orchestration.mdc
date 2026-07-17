@@ -1,0 +1,38 @@
+---
+description: Orchestrate Spec Kit + Superpowers under AGENTS.md
+alwaysApply: true
+---
+
+# Agent orchestration
+
+Before coding or creating feature artifacts, read `AGENTS.md`.
+
+## Priority
+
+User instruction > `AGENTS.md` > `.specify/memory/constitution.md` > feature specs > Spec Kit skills > Superpowers > defaults.
+
+## Source of truth
+
+- Requirements: `specs/<feature>/spec.md`
+- UI: `specs/<feature>/design.md`
+- Tech plan: `specs/<feature>/plan.md`
+- Executable tasks: `specs/<feature>/tasks.yaml` only
+
+Do not treat Spec Kit `tasks.md` or `docs/superpowers/**` as the work board.
+
+## Workflow
+
+1. Brainstorm / clarify first for new work.
+2. Use Spec Kit to write/update `spec.md` and `plan.md`.
+3. Ensure `design.md` exists for UI features.
+4. After `/speckit-tasks`, run
+   `python scripts/bridge_tasks_to_yaml.py specs/<feature>/tasks.md --force`
+   then `python scripts/validate_tasks.py specs/<feature>/tasks.yaml`.
+5. Implement one `ready` task matching the agent role with TDD.
+6. Implementation → `review`; QA/INT → `done`.
+
+## Restrictions
+
+- Do not use `/speckit-implement` as the default executor.
+- Do not invent API fields or change contracts silently.
+- Do not mark your own implementation task `done`.

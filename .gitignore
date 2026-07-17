@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+.env.*
+
+# Generated bridge output (CI regenerates)
+scripts/fixtures/sample-tasks.yaml
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Local Spec Kit / agent noise (keep skills + rules tracked)
+.specify/feature.json
+.cursor/**/*.log
